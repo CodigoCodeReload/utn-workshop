@@ -1,20 +1,20 @@
 const express = require('express');
-const dotenv = require('dotenv');
-const authRoutes = require('./routes/auth');
-const dataRoutes = require('./routes/data');
-
-dotenv.config();
+const appointmentRoutes = require('./routes/appointments');
 
 const app = express();
+const port = process.env.PORT || 3000;
 
 app.use(express.json());
 
-app.use('/api/auth', authRoutes);
-app.use('/api', dataRoutes);
+app.use('/api/appointments', appointmentRoutes);
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+// Ruta de prueba para verificar que el servidor está corriendo
+app.get('/', (req, res) => {
+  res.send('API de Citas funcionando!');
+});
+
+app.listen(port, () => {
+  console.log(`Servidor corriendo en http://localhost:${port}`);
 });
 
 module.exports = app;
