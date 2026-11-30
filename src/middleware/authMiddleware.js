@@ -1,16 +1,20 @@
-const jwt = require('jsonwebtoken');
+const authService = require('../services/authService');
 
 function authenticateToken(req, res, next) {
   const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+  const token = authHeader && authHeader.split(' ')[1];
 
-  if (token == null) return res.sendStatus(401); // if there isn't any token
+  if (!token) {
+    return res.status(401).json({ error: 'Token de acceso no proporcionado' });
+  }
 
-  jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
-    if (err) return res.sendStatus(403); // if token is invalid
-    req.user = user; // attach user info to request
-    next(); // proceed to the next middleware/route handler
-  });
+  try {
+    const user = authService.verifyToken(token);
+    req.user = user;
+    next();
+  } catch (error) {
+    return res.status(401).json({ error: 'Token inválido o expirado' });
+  }
 }
 
-module.exports = authenticateToken;
+module.exports = { authenticateToken };
