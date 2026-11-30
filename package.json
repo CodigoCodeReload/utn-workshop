@@ -1,21 +1,20 @@
 {
-  "name": "express-resource-api",
+  "name": "auto-service-api",
   "version": "1.0.0",
-  "description": "API RESTful con Express.js implementando Middleware de Autenticación y Arquitectura en Capas (Controller-Service-Repository)",
+  "description": "API para la gestión de servicios automotrices.",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "dev": "node --watch src/index.js",
-    "test": "node --test"
+    "dev": "nodemon src/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": ["express", "node", "architecture", "rest-api"],
+  "keywords": [],
   "author": "",
-  "license": "MIT",
+  "license": "ISC",
   "dependencies": {
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2"
+    "express": "^4.18.2"
   },
   "devDependencies": {
-    "jest": "^29.7.0"
+    "nodemon": "^3.0.1"
   }
 }

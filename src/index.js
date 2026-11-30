@@ -1,17 +1,15 @@
-import express from 'express';
-
+const express = require('express');
 const app = express();
 const port = process.env.PORT || 3000;
 
 app.use(express.json());
 
-// Placeholder for routes
 app.get('/', (req, res) => {
-  res.send('API is running!');
+  res.send('¡Bienvenido a la API de Servicios Automotrices!');
 });
+
+// Aquí irían las rutas de la API
 
 app.listen(port, () => {
-  console.log(`Server listening on port ${port}`);
+  console.log(`Servidor corriendo en http://localhost:${port}`);
 });
-
-export default app;
