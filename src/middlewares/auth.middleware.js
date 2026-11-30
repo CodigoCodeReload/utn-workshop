@@ -1,31 +1,43 @@
-/**
- * Middleware para la validación de tokens de autenticación Bearer.
- */
-function authMiddleware(req, res, next) {
-  const authHeader = req.headers.authorization;
+const jwt = require('jsonwebtoken');
 
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({
-      error: 'Unauthorized',
-      message: 'Token de autenticación faltante o con formato inválido'
-    });
+const SECRET_KEY = process.env.JWT_SECRET || 'secret_key_demo';
+
+class AuthMiddleware {
+  static authenticate(req, res, next) {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({
+        success: false,
+        error: 'Acceso no autorizado: Token no proporcionado'
+      });
+    }
+
+    const token = authHeader.split(' ')[1];
+
+    try {
+      const decoded = jwt.verify(token, SECRET_KEY);
+      req.user = decoded;
+      next();
+    } catch (err) {
+      return res.status(401).json({
+        success: false,
+        error: 'Acceso no autorizado: Token inválido o expirado'
+      });
+    }
   }
 
-  const token = authHeader.split(' ')[1];
-
-  // Simulación de validación de token (Token de prueba aceptado: "secret-token-123")
-  // En un entorno de producción, esto debería ser reemplazado por una validación real de JWT o similar.
-  if (token !== 'secret-token-123' && process.env.NODE_ENV !== 'test') {
-    return res.status(401).json({
-      error: 'Unauthorized',
-      message: 'Token de autenticación inválido o expirable'
-    });
+  static authorize(roles = []) {
+    return (req, res, next) => {
+      if (!req.user || (roles.length && !roles.includes(req.user.role))) {
+        return res.status(403).json({
+          success: false,
+          error: 'Acceso prohibido: Permisos insuficientes'
+        });
+      }
+      next();
+    };
   }
-
-  // Adjunta el usuario al request como se especifica en el Diagrama de Secuencia
-  // En un entorno de producción, la información del usuario debería ser extraída del token validado.
-  req.user = { id: 'usr_123', role: 'admin', token };
-  next();
 }
 
-module.exports = { authMiddleware };
+module.exports = AuthMiddleware;
