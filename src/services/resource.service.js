@@ -1,29 +1,26 @@
-import ResourceRepository from '../repositories/resource.repository.js';
+const BaseService = require('./base.service');
 
-class ResourceService {
-  findAll() {
-    return ResourceRepository.getAll();
+class ResourceService extends BaseService {
+  constructor(repository) {
+    super(repository);
   }
 
-  findById(id) {
-    return ResourceRepository.getById(id);
-  }
+  /**
+   * Procesamiento de negocio para un nuevo recurso.
+   * Guarda la entidad con información adicional del creador y fecha de creación.
+   * @param {object} payload - Los datos del recurso a procesar.
+   * @param {object} [user] - El usuario que realiza la operación (opcional).
+   * @returns {Promise<object>} La entidad guardada.
+   */
+  async processData(payload, user) {
+    const entity = {
+      ...payload,
+      createdBy: user ? user.id : 'anonymous',
+      createdAt: new Date().toISOString()
+    };
 
-  create(data) {
-    // Basic validation example
-    if (!data.name) {
-      throw new Error('Name is required');
-    }
-    return ResourceRepository.create(data);
-  }
-
-  update(id, data) {
-    return ResourceRepository.update(id, data);
-  }
-
-  delete(id) {
-    return ResourceRepository.delete(id);
+    return await this.repository.save(entity);
   }
 }
 
-export default new ResourceService();
+module.exports = ResourceService;
