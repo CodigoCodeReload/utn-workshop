@@ -1,21 +1,24 @@
-const authMiddleware = (req, res, next) => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
+const jwt = require('jsonwebtoken');
 
-  if (token == null) {
-    return res.sendStatus(401); // No autorizado
-  }
+const JWT_SECRET = process.env.JWT_SECRET || 'supersecretkey'; // Debe coincidir con app.js
 
-  // Aquí iría la lógica real de verificación del token (ej. JWT)
-  // Por ahora, asumimos que cualquier token es válido para el desarrollo inicial
-  // En un entorno real, deberías verificar la firma, expiración, etc.
-  console.log('Token recibido:', token);
-  // Simulación: Si el token es 'valid-token', permitimos el acceso
-  if (token === 'valid-token') {
-    next(); // Continuar con la siguiente middleware o ruta
+const authenticateJWT = (req, res, next) => {
+  const authHeader = req.headers.authorization;
+
+  if (authHeader) {
+    const token = authHeader.split(' ')[1];
+
+    jwt.verify(token, JWT_SECRET, (err, user) => {
+      if (err) {
+        return res.sendStatus(403); // Forbidden
+      }
+
+      req.user = user; // Adjuntar información del usuario a la solicitud
+      next();
+    });
   } else {
-    res.sendStatus(403); // Prohibido (token inválido o expirado)
+    res.sendStatus(401); // Unauthorized
   }
 };
 
-module.exports = authMiddleware;
+module.exports = authenticateJWT;
