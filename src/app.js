@@ -1,52 +1,26 @@
 const express = require('express');
-const UserRepository = require('./repositories/user.repository');
-const UserService = require('./services/user.service');
-const UserController = require('./controllers/user.controller');
-const AuthMiddleware = require('./middlewares/auth.middleware');
-const ErrorMiddleware = require('./middlewares/error.middleware');
-const jwt = require('jsonwebtoken');
+const dotenv = require('dotenv');
+const authRoutes = require('./routes/authRoutes');
+const userRoutes = require('./routes/userRoutes');
 
-class App {
-  constructor() {
-    this.expressApp = express();
-    this.configureMiddleware();
-    this.configureRoutes();
-    this.configureErrorHandling();
-  }
+dotenv.config();
 
-  configureMiddleware() {
-    this.expressApp.use(express.json());
-  }
+const app = express();
 
-  configureRoutes() {
-    // Inyección de dependencias
-    const userRepository = new UserRepository();
-    const userService = new UserService(userRepository);
-    const userController = new UserController(userService);
+app.use(express.json()); // Middleware to parse JSON bodies
 
-    // Ruta de Login para generación de token de prueba
-    this.expressApp.post('/api/auth/login', (req, res) => {
-      const { username } = req.body;
-      // En un entorno real, se validaría el usuario y contraseña
-      // y se usaría una clave secreta segura (ej. de variables de entorno)
-      const token = jwt.sign({ username, role: 'admin' }, process.env.JWT_SECRET || 'secret_key_demo', { expiresIn: '1h' });
-      res.json({ success: true, token });
-    });
+// Mount routes
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 
-    // Rutas protegidas de Usuarios
-    const router = express.Router();
-    router.use(AuthMiddleware.authenticate);
+// Basic root route for testing
+app.get('/', (req, res) => {
+  res.send('API is running!');
+});
 
-    router.get('/users', userController.getUsers);
-    router.get('/users/:id', userController.getUserById);
-    router.post('/users', userController.createUser);
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
 
-    this.expressApp.use('/api', router);
-  }
-
-  configureErrorHandling() {
-    this.expressApp.use(ErrorMiddleware.handleError);
-  }
-}
-
-module.exports = new App().expressApp;
+module.exports = app; // Export for testing
