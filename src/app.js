@@ -1,29 +1,21 @@
 const express = require('express');
+const resourceRoutes = require('./routes/resource.routes');
+
 const app = express();
-const port = process.env.PORT || 3000;
 
-// Middlewares
-app.use(express.json()); // Para parsear cuerpos de solicitud JSON
+app.use(express.json());
 
-// Importar rutas
-const appointmentsRouter = require('./routes/appointments');
-
-// Montar rutas
-app.use('/api/appointments', appointmentsRouter);
-
-// Ruta de prueba
-app.get('/', (req, res) => {
-  res.send('API de Citas funcionando!');
+// Endpoint de verificación de estado (Público)
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'OK', timestamp: new Date().toISOString() });
 });
 
-// Manejo de errores básico (opcional, pero recomendado)
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).send('Algo salió mal!');
+// Rutas API del recurso (Protegidas)
+app.use('/api/resource', resourceRoutes);
+
+// Manejador 404
+app.use((req, res) => {
+  res.status(404).json({ error: 'Not Found', message: `La ruta ${req.originalUrl} no existe` });
 });
 
-app.listen(port, () => {
-  console.log(`Servidor escuchando en http://localhost:${port}`);
-});
-
-module.exports = app; // Exportar para testing
+module.exports = app;
