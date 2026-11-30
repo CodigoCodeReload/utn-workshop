@@ -1,27 +1,21 @@
 {
-  "name": "backend-taller-mecanico",
+  "name": "express-api-architecture",
   "version": "1.0.0",
-  "description": "Backend para taller mecánico con funcionalidades de reserva, consulta de estado y notificaciones.",
+  "description": "API REST en Node.js y Express con arquitectura en capas (Controllers, Services, Repositories)",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js",
-    "test": "jest --runInBand",
-    "test:acceptance": "jest --runInBand tests/acceptance"
+    "test": "node --test tests/*.test.js"
   },
-  "keywords": [],
+  "keywords": ["express", "architecture", "jwt", "repository-pattern"],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "dotenv": "^16.0.3",
-    "express": "^4.18.2",
-    "jest": "^29.5.0",
-    "mongoose": "^7.0.3",
-    "nodemailer": "^6.9.1",
-    "nodemon": "^2.0.22",
-    "uuid": "^9.0.0"
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2"
   },
   "devDependencies": {
-    "supertest": "^6.3.3"
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
   }
 }
