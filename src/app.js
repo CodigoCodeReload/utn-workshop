@@ -1,21 +1,28 @@
 const express = require('express');
-const resourceRoutes = require('./routes/resource.routes');
+const cors = require('cors');
+const helmet = require('helmet');
 
 const app = express();
 
+// Middlewares de seguridad
+app.use(helmet());
+app.use(cors());
+
+// Middlewares de parsing
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Endpoint de verificación de estado (Público)
-app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'OK', timestamp: new Date().toISOString() });
-});
+// Rutas (a definir en archivos separados y luego importar aquí)
+// const appointmentRoutes = require('./routes/appointments');
+// const statusRoutes = require('./routes/status');
 
-// Rutas API del recurso (Protegidas)
-app.use('/api/resource', resourceRoutes);
+// app.use('/api/appointments', appointmentRoutes);
+// app.use('/api/status', statusRoutes);
 
-// Manejador 404
-app.use((req, res) => {
-  res.status(404).json({ error: 'Not Found', message: `La ruta ${req.originalUrl} no existe` });
-});
+// Middleware de manejo de errores (a definir)
+// app.use((err, req, res, next) => {
+//   console.error(err.stack);
+//   res.status(500).send('¡Algo salió mal!');
+// });
 
 module.exports = app;

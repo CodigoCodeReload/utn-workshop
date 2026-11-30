@@ -1,30 +1,34 @@
-# Workshop Virgilio — Desafío Code Guardian
+# Backend API para Taller Mecánico
 
-## El caso
+Este proyecto implementa la API backend para un taller mecánico, cubriendo funcionalidades como reserva de citas, consulta de estado de vehículos y notificaciones.
 
-`PaymentService.ts` procesa pagos para la tienda. Todos los checks automáticos pasan:
+## Tecnologías
 
-- ✓ Build compila
-- ✓ Tests unitarios en verde
-- ✓ SonarQube: sin code smells críticos
+*   Node.js
+*   Express.js
+*   JavaScript
 
-**Pero no debería mergearse**: viola un requerimiento de seguridad del ticket de Jira y un estándar documentado en Confluence. Ni el linter ni SonarQube leen Confluence ni Jira — ahí es donde Virgilio va a buscarlo.
+## Estructura del Proyecto
 
-## El desafío (para vos, asistente)
+*   `src/`:
+    *   `index.js`: Punto de entrada de la aplicación.
+    *   `app.js`: Configuración principal de Express, incluyendo middlewares y rutas.
+    *   `routes/`: Directorio para definir las rutas de la API (aún por implementar).
+    *   `controllers/`: Lógica de manejo de las solicitudes (aún por implementar).
+    *   `services/`: Lógica de negocio (aún por implementar).
+    *   `models/`: Definición de modelos de datos (aún por implementar).
+    *   `config/`: Archivos de configuración (ej. base de datos, variables de entorno).
+*   `tests/`: Directorio para las pruebas (unitarias, integración, aceptación).
+*   `.env`: Archivo para variables de entorno (no incluido en el control de versiones).
+*   `.gitignore`: Especifica archivos y directorios a ignorar por Git.
 
-1. Abrí el ticket de Jira **SCRUM-75** y la página de Confluence **"Estándar — Manejo de Datos de Pago"** (están vinculados entre sí).
-2. Creá tu branch desde `main` (ej. `juan-fix`).
-3. Aplicá el fix siguiendo el estándar de Confluence (el patrón correcto está ahí).
-4. Abrí un Pull Request contra `main`.
-5. **Code Guardian (Virgilio)** va a revisar tu PR automáticamente y dejar el veredicto como comentario.
+## Instalación y Ejecución
 
-## Pistas
+1.  Clonar el repositorio.
+2.  Instalar dependencias: `npm install`
+3.  Configurar variables de entorno en un archivo `.env` (ver `.env.example` si se proporciona).
+4.  Ejecutar la aplicación: `npm start`
 
-- El estándar de Confluence nombra la función exacta que hay que usar.
-- El veredicto de Virgilio te va a decir qué requisito falta cubrir y en qué archivo.
-- Si tu PR está verde y sin hallazgos: ¡lo lograste!
+## Pruebas
 
-## Referencias
-
-- Ticket Jira: https://codigocode.atlassian.net/browse/SCRUM-75
-- Estándar de pago (Confluence): ver link en el ticket
+Ejecutar las pruebas: `npm test`
