@@ -1,101 +1,92 @@
-const BaseController = require('./base.controller');
+const resourceService = require('../services/resource.service');
 
-class ResourceController extends BaseController {
-  constructor(resourceService) {
-    super();
-    this.resourceService = resourceService;
+async function getResources(req, res) {
+  try {
+    const resources = await resourceService.getAllResources();
+    return res.status(200).json({
+      success: true,
+      data: resources,
+      requestedBy: req.user.id
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: error.message });
   }
-
-  /**
-   * Manejador de la creación de un nuevo recurso (POST /api/resources)
-   */
-  handleCreateRequest = async (req, res) => {
-    try {
-      const payload = req.body;
-      if (!payload || Object.keys(payload).length === 0) {
-        const error = new Error('El cuerpo de la solicitud no puede estar vacío');
-        error.statusCode = 400;
-        throw error;
-      }
-
-      const result = await this.resourceService.processData(payload, req.user);
-      return this.sendResponse(res, 201, result);
-    } catch (error) {
-      return this.sendError(res, error);
-    }
-  };
-
-  /**
-   * Manejador para obtener todos los recursos (GET /api/resources)
-   */
-  handleGetAllRequest = async (req, res) => {
-    try {
-      const results = await this.resourceService.findAll();
-      return this.sendResponse(res, 200, results);
-    } catch (error) {
-      return this.sendError(res, error);
-    }
-  };
-
-  /**
-   * Manejador para obtener un recurso por ID (GET /api/resources/:id)
-   */
-  handleGetByIdRequest = async (req, res) => {
-    try {
-      const { id } = req.params;
-      const result = await this.resourceService.findById(id);
-      if (!result) {
-        const error = new Error(`Recurso con ID '${id}' no encontrado`);
-        error.statusCode = 404;
-        throw error;
-      }
-      return this.sendResponse(res, 200, result);
-    } catch (error) {
-      return this.sendError(res, error);
-    }
-  };
-
-  /**
-   * Manejador para actualizar un recurso por ID (PUT /api/resources/:id)
-   */
-  handleUpdateRequest = async (req, res) => {
-    try {
-      const { id } = req.params;
-      const payload = req.body;
-      if (!payload || Object.keys(payload).length === 0) {
-        const error = new Error('El cuerpo de la solicitud no puede estar vacío');
-        error.statusCode = 400;
-        throw error;
-      }
-      const result = await this.resourceService.update(id, payload, req.user);
-      if (!result) {
-        const error = new Error(`Recurso con ID '${id}' no encontrado`);
-        error.statusCode = 404;
-        throw error;
-      }
-      return this.sendResponse(res, 200, result);
-    } catch (error) {
-      return this.sendError(res, error);
-    }
-  };
-
-  /**
-   * Manejador para eliminar un recurso por ID (DELETE /api/resources/:id)
-   */
-  handleDeleteRequest = async (req, res) => {
-    try {
-      const { id } = req.params;
-      const result = await this.resourceService.delete(id, req.user);
-      if (!result) {
-        const error = new Error(`Recurso con ID '${id}' no encontrado`);
-        error.statusCode = 404;
-        throw error;
-      }
-      return this.sendResponse(res, 204);
-    } catch (error) {
-      return this.sendError(res, error);
-    }
-  };
 }
 
-module.exports = ResourceController;
+async function getResourceById(req, res) {
+  try {
+    const { id } = req.params;
+    const resource = await resourceService.getResourceById(id);
+
+    if (!resource) {
+      return res.status(404).json({ success: false, message: 'Recurso no encontrado' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: resource,
+      requestedBy: req.user.id
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+async function createResource(req, res) {
+  try {
+    const resource = await resourceService.createResource(req.body);
+    return res.status(201).json({
+      success: true,
+      data: resource,
+      createdBy: req.user.id
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+async function updateResource(req, res) {
+  try {
+    const { id } = req.params;
+    const updatedResource = await resourceService.updateResource(id, req.body);
+
+    if (!updatedResource) {
+      return res.status(404).json({ success: false, message: 'Recurso no encontrado' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: updatedResource,
+      updatedBy: req.user.id
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+async function deleteResource(req, res) {
+  try {
+    const { id } = req.params;
+    const deletedResource = await resourceService.deleteResource(id);
+
+    if (!deletedResource) {
+      return res.status(404).json({ success: false, message: 'Recurso no encontrado' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Recurso eliminado correctamente',
+      deletedBy: req.user.id
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: error.message });
+  }
+}
+
+module.exports = {
+  getResources,
+  getResourceById,
+  createResource,
+  updateResource,
+  deleteResource
+};
