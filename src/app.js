@@ -1,16 +1,23 @@
 const express = require('express');
 const app = express();
 
-// Middlewares
-app.use(express.json());
+// Middleware para verificar el token (simulado)
+const authenticateToken = (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
 
-// Rutas (ejemplo, se deben implementar las rutas específicas del negocio)
-app.get('/', (req, res) => {
-  res.send('API de Reserva de Citas');
+  if (token == null) {
+    return res.sendStatus(401); // No autorizado
+  }
+
+  // Aquí iría la lógica real de verificación del token
+  // Por ahora, asumimos que si hay token, es válido para este test
+  next();
+};
+
+// Ruta protegida de ejemplo
+app.get('/api/data', authenticateToken, (req, res) => {
+  res.json({ message: 'Datos protegidos' });
 });
-
-// Aquí se importarían y usarían las rutas de reserva, consulta, notificaciones, etc.
-// const bookingRoutes = require('./routes/bookingRoutes');
-// app.use('/api/bookings', bookingRoutes);
 
 module.exports = app;
