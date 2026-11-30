@@ -1,32 +1,28 @@
 class UserRepository {
-  constructor(UserModel) {
-    this.UserModel = UserModel;
+  constructor() {
+    // Simulación de base de datos en memoria
+    this.users = [
+      { id: 1, username: 'testuser', email: 'test@example.com' },
+      { id: 2, username: 'anotheruser', email: 'another@example.com' }
+    ];
+    this.nextId = 3;
   }
 
   async findAll() {
-    // Simulación de acceso a base de datos
-    return await this.UserModel.find();
+    return this.users;
   }
 
   async findById(id) {
-    // Simulación de acceso a base de datos
-    return await this.UserModel.findById(id);
+    return this.users.find(user => user.id === parseInt(id));
   }
 
   async create(userData) {
-    // Simulación de acceso a base de datos
-    const newUser = new this.UserModel(userData);
-    return await newUser.save();
-  }
-
-  async update(id, userData) {
-    // Simulación de acceso a base de datos
-    return await this.UserModel.findByIdAndUpdate(id, userData, { new: true });
-  }
-
-  async delete(id) {
-    // Simulación de acceso a base de datos
-    return await this.UserModel.findByIdAndDelete(id);
+    const newUser = {
+      id: this.nextId++, 
+      ...userData
+    };
+    this.users.push(newUser);
+    return newUser;
   }
 }
 

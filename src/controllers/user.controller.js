@@ -1,67 +1,41 @@
-const BaseController = require('./base.controller');
-
-class UserController extends BaseController {
+class UserController {
   constructor(userService) {
-    super();
     this.userService = userService;
+
+    // Bind methods to ensure 'this' context
+    this.getUsers = this.getUsers.bind(this);
+    this.getUserById = this.getUserById.bind(this);
+    this.createUser = this.createUser.bind(this);
   }
 
-  getUsers = (req, res, next) => {
+  async getUsers(req, res, next) {
     try {
-      const users = this.userService.findAll();
-      return this.sendResponse(res, 200, users);
+      const users = await this.userService.getUsers();
+      res.json({ success: true, data: users });
     } catch (error) {
       next(error);
     }
-  };
+  }
 
-  getUserById = (req, res, next) => {
+  async getUserById(req, res, next) {
     try {
       const { id } = req.params;
-      const user = this.userService.findById(id);
-      if (!user) {
-        return this.sendResponse(res, 404, { message: 'User not found' });
-      }
-      return this.sendResponse(res, 200, user);
+      const user = await this.userService.getUserById(id);
+      res.json({ success: true, data: user });
     } catch (error) {
       next(error);
     }
-  };
+  }
 
-  createUser = (req, res, next) => {
+  async createUser(req, res, next) {
     try {
-      const newUser = this.userService.create(req.body);
-      return this.sendResponse(res, 201, newUser);
+      const userData = req.body;
+      const newUser = await this.userService.createUser(userData);
+      res.status(201).json({ success: true, data: newUser });
     } catch (error) {
       next(error);
     }
-  };
-
-  updateUser = (req, res, next) => {
-    try {
-      const { id } = req.params;
-      const updatedUser = this.userService.update(id, req.body);
-      if (!updatedUser) {
-        return this.sendResponse(res, 404, { message: 'User not found' });
-      }
-      return this.sendResponse(res, 200, updatedUser);
-    } catch (error) {
-      next(error);
-    }
-  };
-
-  deleteUser = (req, res, next) => {
-    try {
-      const { id } = req.params;
-      const deletedUser = this.userService.delete(id);
-      if (!deletedUser) {
-        return this.sendResponse(res, 404, { message: 'User not found' });
-      }
-      return this.sendResponse(res, 200, { message: 'User deleted successfully' });
-    } catch (error) {
-      next(error);
-    }
-  };
+  }
 }
 
 module.exports = UserController;

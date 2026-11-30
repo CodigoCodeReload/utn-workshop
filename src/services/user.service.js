@@ -3,26 +3,23 @@ class UserService {
     this.userRepository = userRepository;
   }
 
-  findAll() {
-    return this.userRepository.findAll();
+  async getUsers() {
+    return await this.userRepository.findAll();
   }
 
-  findById(id) {
-    return this.userRepository.findById(id);
+  async getUserById(id) {
+    const user = await this.userRepository.findById(id);
+    if (!user) {
+      const error = new Error('User not found');
+      error.statusCode = 404;
+      throw error;
+    }
+    return user;
   }
 
-  create(userData) {
-    // Aquí iría lógica de validación y/o transformación de datos si fuera necesario
-    return this.userRepository.create(userData);
-  }
-
-  update(id, userData) {
-    // Aquí iría lógica de validación y/o transformación de datos si fuera necesario
-    return this.userRepository.update(id, userData);
-  }
-
-  delete(id) {
-    return this.userRepository.delete(id);
+  async createUser(userData) {
+    // Aquí irían validaciones adicionales antes de crear el usuario
+    return await this.userRepository.create(userData);
   }
 }
 
