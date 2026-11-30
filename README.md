@@ -1,30 +1,29 @@
-# Workshop Virgilio — Desafío Code Guardian
+# Backend Baseline
 
-## El caso
+Proyecto base para la API backend utilizando Node.js y Express.
 
-`PaymentService.ts` procesa pagos para la tienda. Todos los checks automáticos pasan:
+## Estructura del Proyecto
 
-- ✓ Build compila
-- ✓ Tests unitarios en verde
-- ✓ SonarQube: sin code smells críticos
+- `src/`:
+  - `app.js`: Configuración principal de la aplicación Express.
+  - `server.js`: Punto de entrada para iniciar el servidor.
+  - `routes/`: Contendrá las definiciones de las rutas de la API (a implementar).
+  - `controllers/`: Lógica de manejo de solicitudes para cada ruta.
+  - `services/`: Lógica de negocio principal.
+  - `middlewares/`: Middlewares personalizados (ej. autenticación, validación).
+- `tests/`:
+  - `integration/`: Pruebas de integración para la aplicación.
 
-**Pero no debería mergearse**: viola un requerimiento de seguridad del ticket de Jira y un estándar documentado en Confluence. Ni el linter ni SonarQube leen Confluence ni Jira — ahí es donde Virgilio va a buscarlo.
+## Instalación
 
-## El desafío (para vos, asistente)
+1. Clonar el repositorio.
+2. Ejecutar `npm install`.
 
-1. Abrí el ticket de Jira **SCRUM-75** y la página de Confluence **"Estándar — Manejo de Datos de Pago"** (están vinculados entre sí).
-2. Creá tu branch desde `main` (ej. `juan-fix`).
-3. Aplicá el fix siguiendo el estándar de Confluence (el patrón correcto está ahí).
-4. Abrí un Pull Request contra `main`.
-5. **Code Guardian (Virgilio)** va a revisar tu PR automáticamente y dejar el veredicto como comentario.
+## Ejecución
 
-## Pistas
+- **Desarrollo:** `npm run dev` (inicia el servidor con nodemon para reinicios automáticos).
+- **Producción:** `npm start`.
 
-- El estándar de Confluence nombra la función exacta que hay que usar.
-- El veredicto de Virgilio te va a decir qué requisito falta cubrir y en qué archivo.
-- Si tu PR está verde y sin hallazgos: ¡lo lograste!
+## Pruebas
 
-## Referencias
-
-- Ticket Jira: https://codigocode.atlassian.net/browse/SCRUM-75
-- Estándar de pago (Confluence): ver link en el ticket
+- Ejecutar `npm test` para correr las pruebas de integración.
