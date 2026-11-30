@@ -1,20 +1,17 @@
 const express = require('express');
-const cors = require('cors');
+const healthRoutes = require('./routes/health');
+const resourceRoutes = require('./routes/resource');
 
 const app = express();
+const port = process.env.PORT || 3000;
 
-// Middlewares
-app.use(cors());
-app.use(express.json());
+app.use(express.json()); // Para parsear cuerpos de solicitud JSON
 
-// Rutas (a ser definidas)
-// const appointmentRoutes = require('./routes/appointmentRoutes');
-// app.use('/api/appointments', appointmentRoutes);
+app.use('/', healthRoutes);
+app.use('/api', resourceRoutes);
 
-// Manejo de errores básico
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).send('¡Algo salió mal!');
+app.listen(port, () => {
+  console.log(`Servidor corriendo en http://localhost:${port}`);
 });
 
-module.exports = app;
+module.exports = app; // Exportar para pruebas
