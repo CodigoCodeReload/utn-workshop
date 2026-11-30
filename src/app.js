@@ -1,17 +1,16 @@
 const express = require('express');
-const healthRoutes = require('./routes/health');
-const resourceRoutes = require('./routes/resource');
+const ErrorMiddleware = require('./middlewares/error.middleware');
 
 const app = express();
-const port = process.env.PORT || 3000;
 
-app.use(express.json()); // Para parsear cuerpos de solicitud JSON
+app.use(express.json());
 
-app.use('/', healthRoutes);
-app.use('/api', resourceRoutes);
+// Aquí irían las rutas de tu aplicación
+// Ejemplo:
+// const appointmentRoutes = require('./routes/appointment.routes');
+// app.use('/api/appointments', appointmentRoutes);
 
-app.listen(port, () => {
-  console.log(`Servidor corriendo en http://localhost:${port}`);
-});
+// Middleware de manejo de errores
+app.use(ErrorMiddleware.handleError);
 
-module.exports = app; // Exportar para pruebas
+module.exports = app;
