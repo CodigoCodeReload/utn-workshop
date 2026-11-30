@@ -1,20 +1,21 @@
 const express = require('express');
-const appointmentRoutes = require('./routes/appointments');
+const resourceRoutes = require('./routes/resource.routes');
 
 const app = express();
-const port = process.env.PORT || 3000;
 
+// Middlewares Globales
 app.use(express.json());
 
-app.use('/api/appointments', appointmentRoutes);
+// Endpoints de la API
+app.use('/api/resources', resourceRoutes);
 
-// Ruta de prueba para verificar que el servidor está corriendo
-app.get('/', (req, res) => {
-  res.send('API de Citas funcionando!');
-});
-
-app.listen(port, () => {
-  console.log(`Servidor corriendo en http://localhost:${port}`);
+// Manejador de Ruta No Encontrada (404)
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    error: 'NotFound',
+    message: `La ruta ${req.originalUrl} no existe`
+  });
 });
 
 module.exports = app;

@@ -1,19 +1,27 @@
-const { Router } = require('express');
-const { authMiddleware } = require('../middlewares/auth.middleware');
-const ResourceRepository = require('../repositories/resource.repository');
-const ResourceService = require('../services/resource.service');
-const ResourceController = require('../controllers/resource.controller');
+const express = require('express');
+const router = express.Router();
 
-const router = Router();
+// Placeholder para las rutas de recursos
+// En una implementación real, aquí se importarían y usarían los controladores
 
-// Inyección de Dependencias
-const repository = new ResourceRepository();
-const service = new ResourceService(repository);
-const controller = new ResourceController(service);
+router.get('/', (req, res) => {
+  res.status(200).json({ message: 'GET /api/resources' });
+});
 
-// Definición de Rutas
-router.post('/', authMiddleware, controller.handleCreateRequest);
-router.get('/', authMiddleware, controller.handleGetAllRequest);
-router.get('/:id', authMiddleware, controller.handleGetByIdRequest);
+router.post('/', (req, res) => {
+  res.status(201).json({ message: 'POST /api/resources' });
+});
+
+router.get('/:id', (req, res) => {
+  res.status(200).json({ message: `GET /api/resources/${req.params.id}` });
+});
+
+router.put('/:id', (req, res) => {
+  res.status(200).json({ message: `PUT /api/resources/${req.params.id}` });
+});
+
+router.delete('/:id', (req, res) => {
+  res.status(200).json({ message: `DELETE /api/resources/${req.params.id}` });
+});
 
 module.exports = router;
