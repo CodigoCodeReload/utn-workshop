@@ -1,34 +1,29 @@
-# Backend API para Taller Mecánico
+# Backend Baseline
 
-Este proyecto implementa la API backend para un taller mecánico, cubriendo funcionalidades como reserva de citas, consulta de estado de vehículos y notificaciones.
-
-## Tecnologías
-
-*   Node.js
-*   Express.js
-*   JavaScript
+Proyecto base para la API backend utilizando Node.js y Express.
 
 ## Estructura del Proyecto
 
-*   `src/`:
-    *   `index.js`: Punto de entrada de la aplicación.
-    *   `app.js`: Configuración principal de Express, incluyendo middlewares y rutas.
-    *   `routes/`: Directorio para definir las rutas de la API (aún por implementar).
-    *   `controllers/`: Lógica de manejo de las solicitudes (aún por implementar).
-    *   `services/`: Lógica de negocio (aún por implementar).
-    *   `models/`: Definición de modelos de datos (aún por implementar).
-    *   `config/`: Archivos de configuración (ej. base de datos, variables de entorno).
-*   `tests/`: Directorio para las pruebas (unitarias, integración, aceptación).
-*   `.env`: Archivo para variables de entorno (no incluido en el control de versiones).
-*   `.gitignore`: Especifica archivos y directorios a ignorar por Git.
+- `src/`:
+  - `app.js`: Configuración principal de la aplicación Express.
+  - `server.js`: Punto de entrada para iniciar el servidor.
+  - `routes/`: Contendrá las definiciones de las rutas de la API (a implementar).
+  - `controllers/`: Lógica de manejo de solicitudes para cada ruta.
+  - `services/`: Lógica de negocio principal.
+  - `middlewares/`: Middlewares personalizados (ej. autenticación, validación).
+- `tests/`:
+  - `integration/`: Pruebas de integración para la aplicación.
 
-## Instalación y Ejecución
+## Instalación
 
-1.  Clonar el repositorio.
-2.  Instalar dependencias: `npm install`
-3.  Configurar variables de entorno en un archivo `.env` (ver `.env.example` si se proporciona).
-4.  Ejecutar la aplicación: `npm start`
+1. Clonar el repositorio.
+2. Ejecutar `npm install`.
+
+## Ejecución
+
+- **Desarrollo:** `npm run dev` (inicia el servidor con nodemon para reinicios automáticos).
+- **Producción:** `npm start`.
 
 ## Pruebas
 
-Ejecutar las pruebas: `npm test`
+- Ejecutar `npm test` para correr las pruebas de integración.
