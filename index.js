@@ -1,63 +1,79 @@
 {
   "files": [
     {
-      "path": "src/app.js",
-      "content": "const express = require('express');\nconst cors = require('cors');\n\nconst appointmentRouter = require('./routes/appointmentRoutes');\nconst statusRouter = require('./routes/statusRoutes');\n\nconst app = express();\n\n// Middlewares\napp.use(cors());\napp.use(express.json());\n\n// Routes\napp.use('/api/appointments', appointmentRouter);\napp.use('/api/status', statusRouter);\n\n// Basic error handling middleware (can be expanded)\napp.use((err, req, res, next) => {\n  console.error(err.stack);\n  res.status(500).send('Something broke!');\n});\n\nmodule.exports = app;\n"
-    },
-    {
-      "path": "src/server.js",
-      "content": "const app = require('./app');\n\nconst PORT = process.env.PORT || 3000;\n\napp.listen(PORT, () => {\n  console.log(`Server is running on port ${PORT}`);\n});\n"
-    },
-    {
-      "path": "src/routes/appointmentRoutes.js",
-      "content": "const express = require('express');\nconst appointmentController = require('../controllers/appointmentController');\n\nconst router = express.Router();\n\n// POST /api/appointments - Create a new appointment\nrouter.post('/', appointmentController.createAppointment);\n\n// GET /api/appointments/:id - Get appointment details\nrouter.get('/:id', appointmentController.getAppointmentById);\n\n// GET /api/appointments/available-slots - Get available slots (example)\nrouter.get('/available-slots', appointmentController.getAvailableSlots);\n\nmodule.exports = router;\n"
-    },
-    {
-      "path": "src/routes/statusRoutes.js",
-      "content": "const express = require('express');\nconst statusController = require('../controllers/statusController');\n\nconst router = express.Router();\n\n// GET /api/status/:trackingCode - Get vehicle status by tracking code\nrouter.get('/:trackingCode', statusController.getVehicleStatus);\n\nmodule.exports = router;\n"
-    },
-    {
-      "path": "src/controllers/appointmentController.js",
-      "content": "const appointmentService = require('../services/appointmentService');\n\nconst createAppointment = async (req, res, next) => {\n  try {\n    const appointmentData = req.body;\n    const newAppointment = await appointmentService.createAppointment(appointmentData);\n    res.status(201).json(newAppointment);\n  } catch (error) {\n    next(error);\n  }\n};\n\nconst getAppointmentById = async (req, res, next) => {\n  try {\n    const { id } = req.params;\n    const appointment = await appointmentService.findAppointmentById(id);\n    if (appointment) {\n      res.json(appointment);\n    } else {\n      res.status(404).json({ message: 'Appointment not found' });\n    }\n  } catch (error) {\n    next(error);\n  }\n};\n\nconst getAvailableSlots = async (req, res, next) => {\n  try {\n    // Placeholder for actual logic to fetch available slots\n    const availableSlots = await appointmentService.findAvailableSlots(req.query);\n    res.json(availableSlots);\n  } catch (error) {\n    next(error);\n  }\n};\n\nmodule.exports = {\n  createAppointment,\n  getAppointmentById,\n  getAvailableSlots\n};\n"
-    },
-    {
-      "path": "src/controllers/statusController.js",
-      "content": "const statusService = require('../services/statusService');\n\nconst getVehicleStatus = async (req, res, next) => {\n  try {\n    const { trackingCode } = req.params;\n    const status = await statusService.findVehicleStatus(trackingCode);\n    if (status) {\n      res.json(status);\n    } else {\n      res.status(404).json({ message: 'Vehicle status not found' });\n    }\n  } catch (error) {\n    next(error);\n  }\n};\n\nmodule.exports = {\n  getVehicleStatus\n};\n"
-    },
-    {
-      "path": "src/services/appointmentService.js",
-      "content": "const appointmentRepository = require('../repositories/appointmentRepository');\n\nconst createAppointment = async (appointmentData) => {\n  // Add business logic here (e.g., validation, checking availability)\n  return await appointmentRepository.save(appointmentData);\n};\n\nconst findAppointmentById = async (id) => {\n  return await appointmentRepository.findById(id);\n};\n\nconst findAvailableSlots = async (query) => {\n  // Placeholder for actual logic to find available slots\n  // This would likely involve querying a database based on service, date, etc.\n  console.log('Finding available slots for:', query);\n  return [{ dateTime: '2023-10-27T10:00:00Z' }, { dateTime: '2023-10-27T11:00:00Z' }];\n};\n\nmodule.exports = {\n  createAppointment,\n  findAppointmentById,\n  findAvailableSlots\n};\n"
-    },
-    {
-      "path": "src/services/statusService.js",
-      "content": "const statusRepository = require('../repositories/statusRepository');\n\nconst findVehicleStatus = async (trackingCode) => {\n  // Add business logic here if needed\n  return await statusRepository.findByTrackingCode(trackingCode);\n};\n\nmodule.exports = {\n  findVehicleStatus\n};\n"
-    },
-    {
-      "path": "src/repositories/appointmentRepository.js",
-      "content": "// Mock repository for demonstration purposes\n// In a real application, this would interact with a database (e.g., MongoDB, PostgreSQL)\n\nlet appointments = [];\nlet nextId = 1;\n\nconst save = async (appointmentData) => {\n  const newAppointment = {\n    id: nextId++,\n    ...appointmentData,\n    createdAt: new Date()\n  };\n  appointments.push(newAppointment);\n  console.log('Appointment saved:', newAppointment);\n  return newAppointment;\n};\n\nconst findById = async (id) => {\n  const appointment = appointments.find(app => app.id === parseInt(id));\n  console.log(`Finding appointment by ID ${id}:`, appointment);\n  return appointment;\n};\n\nmodule.exports = {\n  save,\n  findById\n};\n"
-    },
-    {
-      "path": "src/repositories/statusRepository.js",
-      "content": "// Mock repository for demonstration purposes\n// In a real application, this would interact with a database\n\nconst mockStatuses = {\n  'TRACK123': { trackingCode: 'TRACK123', status: 'En Diagnóstico', history: [] },\n  'TRACK456': { trackingCode: 'TRACK456', status: 'Listo', history: [] }\n};\n\nconst findByTrackingCode = async (trackingCode) => {\n  const status = mockStatuses[trackingCode];\n  console.log(`Finding status for tracking code ${trackingCode}:`, status);\n  return status;\n};\n\nmodule.exports = {\n  findByTrackingCode\n};\n"
-    },
-    {
-      "path": "src/middlewares/errorHandler.js",
-      "content": "// Example of a custom error handler middleware (can be expanded)\nconst errorHandler = (err, req, res, next) => {\n  console.error(err.stack);\n  const statusCode = err.statusCode || 500;\n  res.status(statusCode).json({\n    message: err.message || 'Internal Server Error',\n    ...(process.env.NODE_ENV === 'development' && { stack: err.stack })\n  });\n};\n\nmodule.exports = errorHandler;\n"
-    },
-    {
-      "path": "package.json",
-      "content": "{\n  \"name\": \"car-service-api\",\n  \"version\": \"1.0.0\",\n  \"description\": \"API for car service appointments and status tracking\",\n  \"main\": \"src/server.js\",\n  \"scripts\": {\n    \"start\": \"node src/server.js\",\n    \"dev\": \"nodemon src/server.js\"\n  },\n  \"keywords\": [],\n  \"author\": \"\",\n  \"license\": \"ISC\",\n  \"dependencies\": {\n    \"cors\": \"^2.8.5\",\n    \"express\": \"^4.18.2\"\n  },\n  \"devDependencies\": {\n    \"nodemon\": \"^3.0.1\"\n  }\n}\n"
-    },
-    {
       "path": ".gitignore",
-      "content": "node_modules/\n.env\n"
+      "content": "node_modules/\ndist/\n.env\n*.log"
     },
     {
       "path": "README.md",
-      "content": "# Car Service API\n\nThis project implements a RESTful API for managing car service appointments and tracking vehicle status.\n\n## Technologies\n\n*   **Node.js**\n*   **Express.js**\n\n## Project Structure\n\n```\ncar-service-api/\n├── src/\n│   ├── controllers/\n│   ├── middlewares/\n│   ├── repositories/\n│   ├── routes/\n│   ├── services/\n│   ├── app.js\n│   └── server.js\n├── .gitignore\n├── package.json\n└── README.md\n```\n\n## Setup and Running\n\n1.  **Clone the repository:**\n    ```bash\n    git clone <repository-url>\n    cd car-service-api\n    ```\n\n2.  **Install dependencies:**\n    ```bash\n    npm install\n    ```\n\n3.  **Run the server:**\n    ```bash\n    npm start\n    ```\n    For development with hot-reloading:\n    ```bash\n    npm run dev\n    ```\n\n## API Endpoints\n\n### Appointments\n\n*   `POST /api/appointments`\n    *   Creates a new appointment.\n    *   Request Body:\n        ```json\n        {\n          \"service\": \"Oil Change\",\n          \"dateTime\": \"2023-10-27T10:00:00Z\",\n          \"customerName\": \"John Doe\",\n          \"customerEmail\": \"john.doe@example.com\",\n          \"vehicleLicensePlate\": \"ABC-123\"\n        }\n        ```\n    *   Response:\n        ```json\n        {\n          \"id\": 1,\n          \"service\": \"Oil Change\",\n          \"dateTime\": \"2023-10-27T10:00:00Z\",\n          \"customerName\": \"John Doe\",\n          \"customerEmail\": \"john.doe@example.com\",\n          \"vehicleLicensePlate\": \"ABC-123\",\n          \"createdAt\": \"2023-10-26T12:00:00Z\"\n        }\n        ```\n\n*   `GET /api/appointments/:id`\n    *   Retrieves details of a specific appointment.\n    *   Response:\n        ```json\n        {\n          \"id\": 1,\n          \"service\": \"Oil Change\",\n          \"dateTime\": \"2023-10-27T10:00:00Z\",\n          \"customerName\": \"John Doe\",\n          \"customerEmail\": \"john.doe@example.com\",\n          \"vehicleLicensePlate\": \"ABC-123\",\n          \"createdAt\": \"2023-10-26T12:00:00Z\"\n        }\n        ```\n\n*   `GET /api/appointments/available-slots?service=Oil Change&date=2023-10-27`\n    *   Retrieves available time slots for a given service and date.\n    *   Response:\n        ```json\n        [\n          {\"dateTime\": \"2023-10-27T10:00:00Z\"},\n          {\"dateTime\": \"2023-10-27T11:00:00Z\"}\n        ]\n        ```\n\n### Status Tracking\n\n*   `GET /api/status/:trackingCode`\n    *   Retrieves the current status of a vehicle using its tracking code.\n    *   Response:\n        ```json\n        {\n          \"trackingCode\": \"TRACK123\",\n          \"status\": \"En Diagnóstico\",\n          \"history\": []\n        }\n        ```\n"
+      "content": "# Sistema de Gestión de Citas para Taller Mecánico\n\nEste proyecto implementa un backend para un sistema de gestión de citas para un taller mecánico.\n\n## Funcionalidades Principales:\n\n*   **Reserva de Citas:** Formulario interactivo para seleccionar servicio, fecha y hora disponible.\n*   **Consulta de Estado:** Vista mediante código de seguimiento o login para ver la fase actual del vehículo (Recepción, En Diagnóstico, En Reparación, Listo).\n*   **Notificaciones:** Envío automático de emails transaccionales (confirmación de cita, cambio de estado, aviso de recogida).\n\n## Stack Tecnológico:\n\n*   Lenguaje: JavaScript/Node.js\n*   Framework: Express.js\n\n## Estructura del Proyecto:\n\n```\n.\n├── .gitignore\n├── README.md\n├── package.json\n├── src/\n│   ├── app.js\n│   ├── server.js\n│   ├── controllers/\n│   │   ├── authController.js\n│   │   └── dataController.js\n│   ├── middleware/\n│   │   └── authMiddleware.js\n│   ├── routes/\n│   │   ├── authRoutes.js\n│   │   └── dataRoutes.js\n│   └── services/\n│       ├── authService.js\n│       └── dataService.js\n└── tests/\n    └── app.test.js\n```\n\n## Instalación y Ejecución:\n\n1.  Clonar el repositorio.\n2.  Ejecutar `npm install` para instalar las dependencias.\n3.  Ejecutar `npm start` para iniciar el servidor.\n\n## Tests:\n\nEjecutar `npm test` para correr la suite de tests de aceptación."
+    },
+    {
+      "path": "package.json",
+      "content": {
+        "name": "taller-mecanico-backend",
+        "version": "1.0.0",
+        "description": "Backend para sistema de gestión de citas de taller mecánico",
+        "main": "src/server.js",
+        "scripts": {
+          "start": "node src/server.js",
+          "dev": "nodemon src/server.js",
+          "test": "jest"
+        },
+        "keywords": [],
+        "author": "",
+        "license": "ISC",
+        "dependencies": {
+          "express": "^4.18.2"
+        },
+        "devDependencies": {
+          "jest": "^29.7.0",
+          "nodemon": "^3.0.1",
+          "supertest": "^6.3.3"
+        }
+      }
+    },
+    {
+      "path": "src/app.js",
+      "content": "const express = require('express');\nconst authRoutes = require('./routes/authRoutes');\nconst dataRoutes = require('./routes/dataRoutes');\n\nconst app = express();\n\napp.use(express.json());\n\napp.use('/api/auth', authRoutes);\napp.use('/api/data', dataRoutes);\n\n// Middleware para manejar errores 404\napp.use((req, res, next) => {\n  res.status(404).json({ message: 'Ruta no encontrada' });\n});\n\n// Middleware global para manejar errores\napp.use((err, req, res, next) => {\n  console.error(err.stack);\n  res.status(500).json({ message: 'Algo salió mal en el servidor' });\n});\n\nmodule.exports = app;\n"
+    },
+    {
+      "path": "src/server.js",
+      "content": "const app = require('./app');\nconst PORT = process.env.PORT || 3000;\n\napp.listen(PORT, () => {\n  console.log(`Servidor corriendo en el puerto ${PORT}`);\n});\n"
+    },
+    {
+      "path": "src/controllers/authController.js",
+      "content": "const authService = require('../services/authService');\n\nconst login = async (req, res, next) => {\n  try {\n    const { username, password } = req.body;\n    const token = await authService.login(username, password);\n    res.json({ token });\n  } catch (error) {\n    next(error);\n  }\n};\n\nmodule.exports = {\n  login,\n};\n"
+    },
+    {
+      "path": "src/controllers/dataController.js",
+      "content": "const dataService = require('../services/dataService');\n\nconst getVehicleStatus = async (req, res, next) => {\n  try {\n    const trackingCode = req.params.trackingCode;\n    const status = await dataService.getVehicleStatus(trackingCode);\n    res.json({ status });\n  } catch (error) {\n    next(error);\n  }\n};\n\nconst bookAppointment = async (req, res, next) => {\n  try {\n    const appointmentData = req.body;\n    const result = await dataService.bookAppointment(appointmentData);\n    res.status(201).json(result);\n  } catch (error) {\n    next(error);\n  }\n};\n\nmodule.exports = {\n  getVehicleStatus,\n  bookAppointment,\n};\n"
+    },
+    {
+      "path": "src/middleware/authMiddleware.js",
+      "content": "const authService = require('../services/authService');\n\nconst authenticate = (req, res, next) => {\n  const authHeader = req.headers['authorization'];\n  const token = authHeader && authHeader.split(' ')[1];\n\n  if (token == null) return res.sendStatus(401);\n\n  authService.verifyToken(token, (err, user) => {\n    if (err) return res.sendStatus(403);\n    req.user = user;\n    next();\n  });\n};\n\nmodule.exports = {\n  authenticate,\n};\n"
+    },
+    {
+      "path": "src/routes/authRoutes.js",
+      "content": "const express = require('express');\nconst authController = require('../controllers/authController');\n\nconst router = express.Router();\n\nrouter.post('/login', authController.login);\n\nmodule.exports = router;\n"
+    },
+    {
+      "path": "src/routes/dataRoutes.js",
+      "content": "const express = require('express');\nconst dataController = require('../controllers/dataController');\nconst authMiddleware = require('../middleware/authMiddleware');\n\nconst router = express.Router();\n\n// Rutas protegidas por autenticación\nrouter.post('/appointments', authMiddleware.authenticate, dataController.bookAppointment);\n\n// Rutas públicas\nrouter.get('/vehicles/:trackingCode/status', dataController.getVehicleStatus);\n\nmodule.exports = router;\n"
+    },
+    {
+      "path": "src/services/authService.js",
+      "content": "// Simulación de un servicio de autenticación\n\nconst jwt = require('jsonwebtoken');\nconst JWT_SECRET = process.env.JWT_SECRET || 'supersecretkey'; // Usar variable de entorno en producción\n\nconst users = {\n  admin: 'password123'\n};\n\nconst login = async (username, password) => {\n  if (users[username] !== password) {\n    const error = new Error('Credenciales inválidas');\n    error.status = 401;\n    throw error;\n  }\n  const token = jwt.sign({ username }, JWT_SECRET, { expiresIn: '1h' });\n  return token;\n};\n\nconst verifyToken = (token, callback) => {\n  jwt.verify(token, JWT_SECRET, (err, decoded) => {\n    if (err) {\n      return callback(err, null);\n    }\n    callback(null, decoded);\n  });\n};\n\nmodule.exports = {\n  login,\n  verifyToken,\n};\n"
+    },
+    {
+      "path": "src/services/dataService.js",
+      "content": "// Simulación de un servicio de datos\n\nconst vehicleData = {\n  'ABC123XYZ': { status: 'En Reparación' },\n  'DEF456UVW': { status: 'Listo' }\n};\n\nconst appointments = [];\n\nconst getVehicleStatus = async (trackingCode) => {\n  return new Promise((resolve, reject) => {\n    setTimeout(() => {\n      if (vehicleData[trackingCode]) {\n        resolve(vehicleData[trackingCode]);\n      } else {\n        const error = new Error('Código de seguimiento no encontrado');\n        error.status = 404;\n        reject(error);\n      }\n    }, 500);\n  });\n};\n\nconst bookAppointment = async (appointmentData) => {\n  return new Promise((resolve, reject) => {\n    setTimeout(() => {\n      // Simular validación y guardado\n      if (!appointmentData.service || !appointmentData.dateTime) {\n        const error = new Error('Datos de cita incompletos');\n        error.status = 400;\n        reject(error);\n      } else {\n        const newAppointment = { ...appointmentData, id: Date.now(), status: 'Confirmada' };\n        appointments.push(newAppointment);\n        console.log('Cita agendada:', newAppointment);\n        resolve({ message: 'Cita agendada exitosamente', appointmentId: newAppointment.id });\n      }\n    }, 500);\n  });\n};\n\nmodule.exports = {\n  getVehicleStatus,\n  bookAppointment,\n};\n"
+    },
+    {
+      "path": "tests/app.test.js",
+      "content": "const request = require('supertest');\nconst app = require('../src/app');\n\ndescribe('API Endpoints', () => {\n  // Mock para el servicio de autenticación\n  jest.mock('../src/services/authService', () => ({\n    login: jest.fn(),\n    verifyToken: jest.fn(),\n  }));\n  const authService = require('../src/services/authService');\n\n  // Mock para el servicio de datos\n  jest.mock('../src/services/dataService', () => ({\n    getVehicleStatus: jest.fn(),\n    bookAppointment: jest.fn(),\n  }));\n  const dataService = require('../src/services/dataService');\n\n  // Mock para JWT\n  jest.mock('jsonwebtoken', () => ({\n    sign: jest.fn(),\n    verify: jest.fn(),\n  }));\n  const jwt = require('jsonwebtoken');\n\n  beforeEach(() => {\n    // Limpiar mocks antes de cada test\n    jest.clearAllMocks();\n  });\n\n  describe('POST /api/auth/login', () => {\n    it('debería devolver un token si las credenciales son válidas', async () => {\n      const mockToken = 'fake-jwt-token';\n      authService.login.mockResolvedValue(mockToken);\n      jwt.sign.mockReturnValue(mockToken);\n\n      const response = await request(app)\n        .post('/api/auth/login')\n        .send({ username: 'admin', password: 'password123' });\n\n      expect(response.status).toBe(200);\n      expect(response.body).toHaveProperty('token', mockToken);\n      expect(authService.login).toHaveBeenCalledWith('admin', 'password123');\n    });\n\n    it('debería devolver 401 si las credenciales son inválidas', async () => {\n      const error = new Error('Credenciales inválidas');\n      error.status = 401;\n      authService.login.mockRejectedValue(error);\n\n      const response = await request(app)\n        .post('/api/auth/login')\n        .send({ username: 'admin', password: 'wrongpassword' });\n\n      expect(response.status).toBe(401);\n      expect(response.body).not.toHaveProperty('token');\n    });\n  });\n\n  describe('GET /api/data/vehicles/:trackingCode/status', () => {\n    it('debería devolver el estado de un vehículo', async () => {\n      const mockStatus = { status: 'En Diagnóstico' };\n      dataService.getVehicleStatus.mockResolvedValue(mockStatus);\n\n      const response = await request(app).get('/api/data/vehicles/XYZ789/status');\n\n      expect(response.status).toBe(200);\n      expect(response.body).toEqual(mockStatus);\n      expect(dataService.getVehicleStatus).toHaveBeenCalledWith('XYZ789');\n    });\n\n    it('debería devolver 404 si el código de seguimiento no existe', async () => {\n      const error = new Error('Código de seguimiento no encontrado');\n      error.status = 404;\n      dataService.getVehicleStatus.mockRejectedValue(error);\n\n      const response = await request(app).get('/api/data/vehicles/NONEXISTENT/status');\n\n      expect(response.status).toBe(404);\n      expect(response.body).toHaveProperty('message', 'Código de seguimiento no encontrado');\n    });\n  });\n\n  describe('POST /api/data/appointments', () => {\n    const mockToken = 'valid-token';\n    const appointmentData = {\n      service: 'Cambio de Aceite',\n      dateTime: '2023-12-31T10:00:00Z'\n    };\n\n    it('debería agendar una cita si el usuario está autenticado', async () => {\n      const mockResponse = { message: 'Cita agendada exitosamente', appointmentId: 123 };\n      dataService.bookAppointment.mockResolvedValue(mockResponse);\n      authService.verifyToken.mockImplementation((token, cb) => cb(null, { username: 'admin' }));\n\n      const response = await request(app)\n        .post('/api/data/appointments')\n        .set('Authorization', `Bearer ${mockToken}`)\n        .send(appointmentData);\n\n      expect(response.status).toBe(201);\n      expect(response.body).toEqual(mockResponse);\n      expect(authService.verifyToken).toHaveBeenCalledWith(mockToken, expect.any(Function));\n      expect(dataService.bookAppointment).toHaveBeenCalledWith(appointmentData);\n    });\n\n    it('debería devolver 401 si no se proporciona token', async () => {\n      const response = await request(app)\n        .post('/api/data/appointments')\n        .send(appointmentData);\n\n      expect(response.status).toBe(401);\n    });\n\n    it('debería devolver 403 si el token es inválido', async () => {\n      authService.verifyToken.mockImplementation((token, cb) => cb(new Error('Token inválido'), null));\n\n      const response = await request(app)\n        .post('/api/data/appointments')\n        .set('Authorization', `Bearer ${mockToken}`)\n        .send(appointmentData);\n\n      expect(response.status).toBe(403);\n    });\n\n    it('debería devolver 400 si los datos de la cita son incompletos', async () => {\n      const error = new Error('Datos de cita incompletos');\n      error.status = 400;\n      dataService.bookAppointment.mockRejectedValue(error);\n      authService.verifyToken.mockImplementation((token, cb) => cb(null, { username: 'admin' }));\n\n      const response = await request(app)\n        .post('/api/data/appointments')\n        .set('Authorization', `Bearer ${mockToken}`)\n        .send({ service: 'Cambio de Aceite' }); // Falta dateTime\n\n      expect(response.status).toBe(400);\n      expect(response.body).toHaveProperty('message', 'Datos de cita incompletos');\n    });\n  });\n});\n"
     }
   ],
-  "commit_message": "feat: Implement Express API architecture with layered structure",
-  "pr_title": "Implement Express API Architecture",
-  "pr_description": "This PR introduces the core Express API structure, implementing a layered architecture (Controllers, Services, Repositories) as per the design specifications.\n\n**Key changes:**\n\n*   Set up the main `app.js` and `server.js` files.\n*   Defined routes for appointments and status tracking.\n*   Implemented basic controllers for handling requests.\n*   Created service layers for business logic.\n*   Included mock repositories for data persistence simulation.\n*   Added essential middleware (CORS, JSON parsing).\n*   Provided a `README.md` with setup instructions and API endpoint details.\n*   Configured `package.json` and `.gitignore`."
-}
+  "commit_message": "feat: Implementar estructura inicial del proyecto backend",
+  "pr_title": "Implementación de Estructura Inicial del Proyecto Backend",
+  "pr_description": "Se establece la estructura base del proyecto backend siguiendo las convenciones definidas:\n\n- Creación de directorios `src/` y `tests/`.\n- Archivos de
