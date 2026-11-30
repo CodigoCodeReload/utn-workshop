@@ -1,34 +1,23 @@
 {
-  "name": "backend-automotriz",
+  "name": "backend-api",
   "version": "1.0.0",
-  "description": "Backend para gestión de citas y estado de vehículos en taller automotriz.",
-  "main": "src/index.js",
+  "description": "API backend para gestión de citas y estado de vehículos.",
+  "main": "index.js",
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "test": "jest"
   },
-  "keywords": [
-    "automotriz",
-    "citas",
-    "reparacion",
-    "api"
-  ],
-  "author": "Backend Developer",
+  "keywords": [],
+  "author": "",
   "license": "ISC",
   "dependencies": {
-    "dotenv": "^16.0.3",
     "express": "^4.18.2",
-    "mongoose": "^7.0.3",
-    "nodemailer": "^6.9.1",
-    "uuid": "^9.0.0"
+    "nodemailer": "^6.9.7"
   },
   "devDependencies": {
-    "jest": "^29.5.0",
-    "nodemon": "^2.0.22",
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.2",
     "supertest": "^6.3.3"
-  },
-  "engines": {
-    "node": ">=18.0.0"
   }
 }
