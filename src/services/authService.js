@@ -1,19 +1,32 @@
-const users = [
-  { id: 1, username: 'admin', password: 'password123' },
-  { id: 2, username: 'user', password: 'password456' }
-];
+const jwt = require('jsonwebtoken');
+
+const SECRET_KEY = process.env.JWT_SECRET || 'secret-key-taller';
 
 function validateCredentials(username, password) {
-  return users.find(user => user.username === username && user.password === password);
+  // Simulación de verificación contra BD
+  if (username === 'admin' && password === 'admin123') {
+    return { id: 1, username: 'admin', role: 'admin' };
+  }
+  return null;
 }
 
 function generateToken(user) {
-  // En una implementación real, se usaría una librería como jsonwebtoken
-  // y se incluiría información del usuario y expiración.
-  return `fake-jwt-token-for-${user.username}-${Date.now()}`;
+  return jwt.sign({ id: user.id, username: user.username }, SECRET_KEY, {
+    expiresIn: '1h'
+  });
+}
+
+function verifyToken(token) {
+  try {
+    return jwt.verify(token, SECRET_KEY);
+  } catch (error) {
+    console.error('Token verification failed:', error.message);
+    return null; // O lanzar un error específico si se prefiere
+  }
 }
 
 module.exports = {
   validateCredentials,
-  generateToken
+  generateToken,
+  verifyToken
 };
