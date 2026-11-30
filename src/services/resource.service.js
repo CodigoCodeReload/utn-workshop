@@ -1,26 +1,51 @@
-const BaseService = require('./base.service');
-
-class ResourceService extends BaseService {
-  constructor(repository) {
-    super(repository);
+/**
+ * Servicio de datos que abstrae la capa de persistencia/DB
+ */
+class ResourceService {
+  constructor() {
+    this.resources = [
+      { id: 'res-1', name: 'Recurso Principal', status: 'active' },
+      { id: 'res-2', name: 'Recurso Secundario', status: 'pending' }
+    ];
   }
 
-  /**
-   * Procesamiento de negocio para un nuevo recurso.
-   * Guarda la entidad con información adicional del creador y fecha de creación.
-   * @param {object} payload - Los datos del recurso a procesar.
-   * @param {object} [user] - El usuario que realiza la operación (opcional).
-   * @returns {Promise<object>} La entidad guardada.
-   */
-  async processData(payload, user) {
-    const entity = {
-      ...payload,
-      createdBy: user ? user.id : 'anonymous',
+  async getAllResources() {
+    return this.resources;
+  }
+
+  async getResourceById(id) {
+    return this.resources.find(r => r.id === id) || null;
+  }
+
+  async createResource(data) {
+    const newResource = {
+      id: `res-${Date.now()}`,
+      name: data.name || 'Nuevo Recurso',
+      status: data.status || 'active',
       createdAt: new Date().toISOString()
     };
+    this.resources.push(newResource);
+    return newResource;
+  }
 
-    return await this.repository.save(entity);
+  async updateResource(id, data) {
+    const resourceIndex = this.resources.findIndex(r => r.id === id);
+    if (resourceIndex === -1) {
+      return null;
+    }
+    this.resources[resourceIndex] = {
+      ...this.resources[resourceIndex],
+      ...data,
+      updatedAt: new Date().toISOString()
+    };
+    return this.resources[resourceIndex];
+  }
+
+  async deleteResource(id) {
+    const initialLength = this.resources.length;
+    this.resources = this.resources.filter(r => r.id !== id);
+    return this.resources.length < initialLength;
   }
 }
 
-module.exports = ResourceService;
+module.exports = new ResourceService();
