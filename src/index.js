@@ -1,18 +1,26 @@
-const express = require('express');
-const app = express();
-const port = process.env.PORT || 3000;
+const app = require('./app');
 
-// Middlewares
-app.use(express.json());
+class Application {
+  constructor(port = process.env.PORT || 3000) {
+    this.port = port;
+  }
 
-// Rutas (placeholder)
-app.get('/', (req, res) => {
-  res.send('API del taller automotriz funcionando!');
-});
+  start() {
+    this.server = app.listen(this.port, () => {
+      console.log(`🚀 Servidor ejecutándose en el puerto http://localhost:${this.port}`);
+    });
+  }
 
-// Iniciar servidor
-const server = app.listen(port, () => {
-  console.log(`Servidor corriendo en http://localhost:${port}`);
-});
+  stop() {
+    if (this.server) {
+      this.server.close();
+    }
+  }
+}
 
-module.exports = server;
+if (require.main === module) {
+  const application = new Application();
+  application.start();
+}
+
+module.exports = Application;
