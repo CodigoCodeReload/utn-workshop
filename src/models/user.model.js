@@ -1,9 +1,8 @@
 class UserModel {
-  constructor({ id, username, email, createdAt = new Date() }) {
+  constructor({ id, username, email }) {
     this.id = id;
     this.username = username;
     this.email = email;
-    this.createdAt = createdAt;
   }
 }
 
