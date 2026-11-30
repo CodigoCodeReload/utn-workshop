@@ -1,24 +1,28 @@
-const express = require('express');
-const dotenv = require('dotenv');
+const app = require('./app');
 
-dotenv.config();
+class Server {
+  constructor(expressApp, port = 3000) {
+    this.app = expressApp;
+    this.port = port;
+    this.serverInstance = null;
+  }
 
-const app = express();
-const port = process.env.PORT || 3000;
+  start() {
+    this.serverInstance = this.app.listen(this.port, () => {
+      console.log(`[Server]: Servidor ejecutándose en http://localhost:${this.port}`);
+    });
+  }
 
-app.use(express.json());
+  stop() {
+    if (this.serverInstance) {
+      this.serverInstance.close(() => {
+        console.log('[Server]: Servidor detenido');
+      });
+    }
+  }
+}
 
-// Rutas de la API (a implementar)
-// app.use('/api/reservas', require('./routes/reservas'));
-// app.use('/api/estado', require('./routes/estado'));
-// app.use('/api/notificaciones', require('./routes/notificaciones'));
-
-app.get('/', (req, res) => {
-  res.send('API del Taller Mecánico');
-});
-
-const server = app.listen(port, () => {
-  console.log(`Servidor corriendo en http://localhost:${port}`);
-});
+const server = new Server(app, process.env.PORT || 3000);
+server.start();
 
 module.exports = server;
