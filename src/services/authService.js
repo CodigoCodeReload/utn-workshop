@@ -1,20 +1,19 @@
-const jwt = require('jsonwebtoken');
+const users = [
+  { id: 1, username: 'admin', password: 'password123' },
+  { id: 2, username: 'user', password: 'password456' }
+];
 
-const JWT_SECRET = process.env.JWT_SECRET || 'tu_secreto_super_seguro';
-
-function generateToken(user) {
-  return jwt.sign(user, JWT_SECRET, { expiresIn: '1h' });
+function validateCredentials(username, password) {
+  return users.find(user => user.username === username && user.password === password);
 }
 
-function verifyToken(token) {
-  try {
-    return jwt.verify(token, JWT_SECRET);
-  } catch (error) {
-    throw new Error('Token inválido o expirado');
-  }
+function generateToken(user) {
+  // En una implementación real, se usaría una librería como jsonwebtoken
+  // y se incluiría información del usuario y expiración.
+  return `fake-jwt-token-for-${user.username}-${Date.now()}`;
 }
 
 module.exports = {
-  generateToken,
-  verifyToken
+  validateCredentials,
+  generateToken
 };
