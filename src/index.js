@@ -1,20 +1,23 @@
-import express from 'express';
+const express = require('express');
+const dotenv = require('dotenv');
+
+dotenv.config();
 
 const app = express();
 const port = process.env.PORT || 3000;
 
 app.use(express.json());
 
-// Placeholder for routes
-app.get('/', (req, res) => {
-  res.send('API is running!');
-});
+// Rutas de la API (a implementar)
+// app.use('/api/citas', citasRoutes);
+// app.use('/api/vehiculos', vehiculosRoutes);
 
-// Implement actual routes here based on design decisions
-// e.g., for appointment booking, status check, notifications
+app.get('/', (req, res) => {
+  res.send('API del Taller Automotriz');
+});
 
 app.listen(port, () => {
-  console.log(`Server listening on port ${port}`);
+  console.log(`Servidor corriendo en http://localhost:${port}`);
 });
 
-export default app;
+module.exports = app; // Exportar para testing
