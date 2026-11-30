@@ -1,18 +1,20 @@
-const express = require('express');
+import express from 'express';
+
 const app = express();
 const port = process.env.PORT || 3000;
 
-// Middlewares
 app.use(express.json());
 
-// Rutas (Placeholder - se implementarán en tareas posteriores)
+// Placeholder for routes
 app.get('/', (req, res) => {
-  res.send('API del taller automotriz funcionando!');
+  res.send('API is running!');
 });
 
-// Iniciar servidor
-const server = app.listen(port, () => {
-  console.log(`Servidor escuchando en http://localhost:${port}`);
+// Implement actual routes here based on design decisions
+// e.g., for appointment booking, status check, notifications
+
+app.listen(port, () => {
+  console.log(`Server listening on port ${port}`);
 });
 
-module.exports = server; // Exportar para pruebas
+export default app;
